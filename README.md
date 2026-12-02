@@ -310,7 +310,7 @@ m1:Mazo(id=223325,nombre='MazoVerde',fechacreacion=15/06/2026)
 
 
 
-**7. Justificación de la Estrategia de Transformación**
+##7. Justificación de la Estrategia de Transformación**
 
 En el **Modelo Conceptual (MC)** de nuestra aplicación de gestión de mazos de *Magic*, tenemos una jerarquía de generalización mediante la superclase **Carta** y las clases hijas **Tierra** y **Monstruo**.
 
@@ -327,9 +327,47 @@ Hemos elegido esta opción frente a otras posibles por varios motivos:
 * **Simplificamos las claves foráneas del resto del sistema:** Al conservar `Cartas` como entidad central, el resto de tablas del modelo (`CantidadCartasEnMazos`, `Colecciones`, `CartasBaneadasFormato`, `CartaColores` y `Expansiones`) pueden relacionarse directamente a una única clave primaria (`Cartas.id`), en lugar de tener que gestionar las conexiones o referencias divididas entre varias tablas.
 * **Mantenemos el diseño en Tercera Forma Normal (3FN):** Cada tabla almacena de forma única los datos propios de su entidad, eliminando repeticiones y dependencias innecesarias.
 
----
+## Justificación de la Normalización (De 1FN a 3FN)
 
-## Matriz de Trazabilidad MC / MR / SQL
+Al pasar el modelo conceptual a tablas, el objetivo no era solo cumplir con la teoría, sino asegurarnos de que la base de datos no tuviera datos repetidos ni fallos al guardar o borrar información. Este es el camino que hemos seguido paso a paso:
+
+1. Primera Forma Normal (1FN): Un dato por celda
+* **Qué hemos cambiado:** En lugar de guardar todos los colores de una carta o de un mazo juntos en una misma celda (como `"Rojo, Azul"`) o abrir cinco columnas fijas (`color1`, `color2`...), hemos sacado los colores a dos tablas aparte: **`CartaColores`** y **`MazoColores`**.
+* **Por qué lo hicimos:** Si los colores fueran texto suelto en una celda, buscar cartas rojas obligaría a hacer búsquedas lentas y sería imposible usar un `ENUM` o contar colores en nuestros triggers (para controlar el máximo de 5 colores de **RN-04** o el color único de las tierras básicas de **RN-05**). Tampoco tenía sentido crear cinco columnas porque la mayoría de cartas son incoloras o de un solo color, lo que dejaría casi toda la tabla llena de valores `NULL`.
+
+ 2. Segunda Forma Normal (2FN): No mezclar datos de tablas distintas
+* **Qué hemos cambiado:** En las tablas intermedias que unen entidades —**`CantidadCartasEnMazos`** y **`Colecciones`**— hemos dejado únicamente las cantidades (`cantidad` y `CantidadDisponible`), manteniendo los nombres, precios y estados en sus tablas originales (**`Cartas`** y **`Mazos`**).
+* **Por qué lo hicimos:** Si metiéramos el nombre del mazo o el precio de una carta dentro de `CantidadCartasEnMazos`, el nombre del mazo se repetiría 60 veces seguidas (una por cada carta) y el precio de una misma carta se duplicaría cientos de veces en todos los mazos donde apareciera. Además, si un usuario vaciara su mazo o vendiera su última carta de la colección, borraríamos sin querer los datos propios de esa carta o de ese mazo.
+
+ 3. Tercera Forma Normal (3FN): Cada dato en su entidad
+* **Qué hemos cambiado:** Hemos sacado **`Formatos`** y **`Expansiones`** como tablas independientes en lugar de meter el tamaño del mazo dentro de `Mazos` o la fecha de salida de la edición dentro de `Cartas`. También hemos separado la jerarquía de cartas en **`Cartas`**, **`Tierras`** y **`Monstruos`**.
+* **Por qué lo hicimos:** El tamaño mínimo del mazo (60 o 100 cartas) depende del formato, no de cada mazo individual. Si guardásemos ese tamaño dentro de `Mazos`, alguien podría crear un mazo *Standard* de 40 cartas y romper la regla **RN-01**. Al separar `Formatos` y `Expansiones`, podemos dar de alta nuevas ediciones o reglas en el sistema sin necesidad de tener cartas o mazos creados previamente, y evitamos llenar `Cartas` de campos nulos (`fuerza`, `resistencia` o `esBasica`) cuando registramos hechizos o artefactos.
+
+
+
+## Clasificación de Claves y Esquema Final en 3FN
+
+Para conectar todas estas tablas sin perder la coherencia de los datos, cada relación queda definida mediante sus claves:
+
+* **Clave Primaria (`PK`):** Es el identificador único de cada fila. No se puede repetir ni dejar vacío (`NULL`).
+* **Clave Foránea (`FK`):** Es el campo que conecta una tabla con la clave primaria de otra. Garantiza que no existan datos huérfanos (por ejemplo, impide asignar `usuarioId = 99` a un mazo si ese usuario no existe previamente en `Usuarios`).
+
+Así queda finalmente nuestro esquema relacional normalizado:
+
+* **Usuarios** (`id`, `nombreUsuario`, `correoElectronico`, `contrasenaCifrada`, `fechaRegistro`) — **PK:** `id` | **AK:** `correoElectronico`
+* **Formatos** (`id`, `nombre`, `tamanoMazo`, `legalidad`) — **PK:** `id`
+* **Expansiones** (`id`, `nombre`, `fechaLanzamiento`) — **PK:** `id`
+* **Cartas** (`id`, `nombre`, `costeMana`, `tipo`, `textoReglas`, `imagen`, `precio`, `expansionId`) — **PK:** `id` | **FK:** `expansionId` $\rightarrow$ `Expansiones(id)`
+* **Tierras** (`cartaId`, `esBasica`) — **PK y FK:** `cartaId` $\rightarrow$ `Cartas(id)`
+* **Monstruos** (`cartaId`, `fuerza`, `resistencia`) — **PK y FK:** `cartaId` $\rightarrow$ `Cartas(id)`
+* **Mazos** (`id`, `nombre`, `fechaCreacion`, `usuarioId`, `formatoId`, `estado`) — **PK:** `id` | **FKs:** `usuarioId` $\rightarrow$ `Usuarios(id)`, `formatoId` $\rightarrow$ `Formatos(id)`
+* **CantidadCartasEnMazos** (`id`, `mazoId`, `cartaId`, `cantidad`) — **PK:** `id` | **FKs:** `mazoId` $\rightarrow$ `Mazos(id)`, `cartaId` $\rightarrow$ `Cartas(id)`
+* **Colecciones** (`usuarioId`, `cartaId`, `CantidadDisponible`) — **PK:** `{usuarioId, cartaId}` | **FKs:** `usuarioId` $\rightarrow$ `Usuarios(id)`, `cartaId` $\rightarrow$ `Cartas(id)`
+* **MazoColores** (`mazoId`, `tipoColor`) — **PK:** `{mazoId, tipoColor}` | **FK:** `mazoId` $\rightarrow$ `Mazos(id)`
+* **CartaColores** (`cartaId`, `tipoColor`) — **PK:** `{cartaId, tipoColor}` | **FK:** `cartaId` $\rightarrow$ `Cartas(id)`
+* **CartasBaneadasFormato** (`formatoId`, `cartaId`) — **PK:** `{formatoId, cartaId}` | **FKs:** `formatoId` $\rightarrow$ `Formatos(id)`, `cartaId` $\rightarrow$ `Cartas(id)`
+
+##8. Matriz de Trazabilidad MC / MR / SQL
 
 Esta matriz conecta cada elemento del diagrama conceptual con su esquema relacional y su sentencia SQL definitiva:
 
