@@ -310,3 +310,43 @@ m1:Mazo(id=223325,nombre='MazoVerde',fechacreacion=15/06/2026)
 
 
 
+**7. Justificación de la Estrategia de Transformación**
+
+En el **Modelo Conceptual (MC)** de nuestra aplicación de gestión de mazos de *Magic*, tenemos una jerarquía de generalización mediante la superclase **Carta** y las clases hijas **Tierra** y **Monstruo**.
+
+Es **incompleta**, pues existen otros tipos de cartas como conjuros que no se pueden clasificar en ninguna de estas clases, y es **disjunta**, ya que no pueden ser ambos tipos a la vez. Para traducir esto al **Modelo Relacional (MR)** hemos decidido crear una tabla para la clase padre y otras tablas independientes para cada hija, quedando el esquema de esta forma:
+
+* **Cartas** (`id`, `nombre`, `costeMana`, `tipo`, `textoReglas`, `imagen`, `precio`, `expansionId`) — **PK:** `id`
+* **Tierras** (`cartaId`, `esBasica`) — **PK y FK:** `cartaId` $\rightarrow$ `Cartas(id)`
+* **Monstruos** (`cartaId`, `fuerza`, `resistencia`) — **PK y FK:** `cartaId` $\rightarrow$ `Cartas(id)`
+
+Hemos elegido esta opción frente a otras posibles por varios motivos:
+
+* **Encaja con la especialización incompleta:** Al tener una tabla propia para `Cartas`, podemos registrar en ella directamente el resto de cartas del juego (instantáneos, encantamientos, artefactos, etc.) sin forzarlas a pertenecer a ninguna subclase. Si hubiéramos creado tablas solo para las subclases, no tendríamos dónde guardar esas cartas sin repetir su clasificación.
+* **Evitamos columnas llenas de valores nulos (`NULL`):** Si hubiésemos juntado toda la jerarquía en una sola tabla `Cartas`, cada carta que no fuera monstruo tendría los campos `fuerza` y `resistencia` nulos, y cada carta que no fuese del tipo tierra tendría `esBasica` a nulo. Separarlas mantiene las tablas aisladas y evita tener que controlar qué campos son nulos mediante restricciones.
+* **Simplificamos las claves foráneas del resto del sistema:** Al conservar `Cartas` como entidad central, el resto de tablas del modelo (`CantidadCartasEnMazos`, `Colecciones`, `CartasBaneadasFormato`, `CartaColores` y `Expansiones`) pueden relacionarse directamente a una única clave primaria (`Cartas.id`), en lugar de tener que gestionar las conexiones o referencias divididas entre varias tablas.
+* **Mantenemos el diseño en Tercera Forma Normal (3FN):** Cada tabla almacena de forma única los datos propios de su entidad, eliminando repeticiones y dependencias innecesarias.
+
+---
+
+## Matriz de Trazabilidad MC / MR / SQL
+
+Esta matriz conecta cada elemento del diagrama conceptual con su esquema relacional y su sentencia SQL definitiva:
+
+| Elemento en el MC | Transformación en el MR | Implementación en Código SQL | Regla aplicada |
+| :--- | :--- | :--- | :--- |
+| **Usuario** *(Entidad)* | `Usuarios(id, nombreUsuario, correoElectronico, contrasenaCifrada, fechaRegistro)`<br>**PK:** `id`<br>**AK:** `correoElectronico` | `CREATE TABLE Usuarios (id INT PRIMARY KEY AUTO_INCREMENT, nombreUsuario VARCHAR(255) NOT NULL, correoElectronico VARCHAR(255) NOT NULL UNIQUE, ...)` | Entidad $\rightarrow$ Relación en plural + clave primaria `id` autoincremental + AK en correo. |
+| **Formato** *(Entidad)* | `Formatos(id, nombre, tamanoMazo, legalidad)`<br>**PK:** `id` | `CREATE TABLE Formatos (id INT PRIMARY KEY AUTO_INCREMENT, nombre VARCHAR(255) NOT NULL, tamanoMazo INT NOT NULL, legalidad BOOLEAN NOT NULL)` | Entidad $\rightarrow$ Relación en plural + `id`. |
+| **Expansión** *(Entidad)* | `Expansiones(id, nombre, fechaLanzamiento)`<br>**PK:** `id` | `CREATE TABLE Expansiones (id INT PRIMARY KEY AUTO_INCREMENT, nombre VARCHAR(255) NOT NULL, fechaLanzamiento DATE NOT NULL)` | Entidad $\rightarrow$ Relación en plural + `id`. |
+| **Mazo** *(Entidad)* | `Mazos(id, nombre, fechaCreacion, usuarioId, formatoId, estado)`<br>**PK:** `id` | `CREATE TABLE Mazos (id INT PRIMARY KEY AUTO_INCREMENT, ..., estado ENUM('INCOMPLETO', 'COMPLETO') DEFAULT 'INCOMPLETO' NOT NULL)` | Entidad $\rightarrow$ Relación en plural + `id` + atributo de estado para validar RN-01. |
+| **crea** *(Usuario 1 - \* Mazo)* | **FK:** `usuarioId` $\rightarrow$ `Usuarios(id)` en `Mazos` | `usuarioId INT NOT NULL, FOREIGN KEY (usuarioId) REFERENCES Usuarios(id) ON DELETE RESTRICT ON UPDATE CASCADE` | Asociación 1:N $\rightarrow$ FK en el lado N (`Mazos`). |
+| **se juega en** *(Formato 1 - \* Mazo)* | **FK:** `formatoId` $\rightarrow$ `Formatos(id)` en `Mazos` | `formatoId INT NOT NULL, FOREIGN KEY (formatoId) REFERENCES Formatos(id) ON DELETE RESTRICT ON UPDATE CASCADE` | Asociación 1:N $\rightarrow$ FK en el lado N (`Mazos`). |
+| **Carta** *(Superclase)* | `Cartas(id, nombre, costeMana, tipo, textoReglas, imagen, precio, expansionId)`<br>**PK:** `id` | `CREATE TABLE Cartas (id INT PRIMARY KEY AUTO_INCREMENT, nombre VARCHAR(255) NOT NULL, ..., imagen VARCHAR(500), precio DECIMAL(10,2) NOT NULL, ...)` | Jerarquía $\rightarrow$ Estrategia 1: una relación para cada clase de la jerarquía con PK `id`. |
+| **pertenece a** *(Carta \* - 1 Expansion)* | **FK:** `expansionId` $\rightarrow$ `Expansiones(id)` en `Cartas` | `expansionId INT NOT NULL, FOREIGN KEY (expansionId) REFERENCES Expansiones(id) ON DELETE RESTRICT ON UPDATE CASCADE` | Asociación 1:N $\rightarrow$ FK en el lado N (`Cartas`). |
+| **Tierra** *(Subclase)* | `Tierras(cartaId, esBasica)`<br>**PK:** `cartaId`, **FK:** `cartaId` $\rightarrow$ `Cartas(id)` | `CREATE TABLE Tierras (cartaId INT PRIMARY KEY, esBasica BOOLEAN DEFAULT FALSE, FOREIGN KEY (cartaId) REFERENCES Cartas(id) ON DELETE CASCADE ON UPDATE CASCADE)` | Jerarquía $\rightarrow$ Relación para subclase con PK = FK a la superclase. |
+| **Monstruo** *(Subclase)* | `Monstruos(cartaId, fuerza, resistencia)`<br>**PK:** `cartaId`, **FK:** `cartaId` $\rightarrow$ `Cartas(id)` | `CREATE TABLE Monstruos (cartaId INT PRIMARY KEY, fuerza INT NOT NULL, resistencia INT NOT NULL, FOREIGN KEY (cartaId) REFERENCES Cartas(id) ON DELETE CASCADE ON UPDATE CASCADE)` | Jerarquía $\rightarrow$ Relación para subclase con PK = FK a la superclase. |
+| **CantidadCartaEnMazo** *(Clase Asoc. M:N)* | `CantidadCartasEnMazos(id, mazoId, cartaId, cantidad)`<br>**PK:** `id`, **FKs:** `mazoId`, `cartaId` | `CREATE TABLE CantidadCartasEnMazos (id INT PRIMARY KEY AUTO_INCREMENT, mazoId INT NOT NULL, cartaId INT NOT NULL, cantidad INT NOT NULL, ...)` | Asociación M:N $\rightarrow$ Relación auxiliar con ID propio y dos FK hacia `Mazos` y `Cartas`. |
+| **Coleccion** *(Clase Asoc. M:N)* | `Colecciones(usuarioId, cartaId, CantidadDisponible)`<br>**PK:** `(usuarioId, cartaId)` | `CREATE TABLE Colecciones (usuarioId INT NOT NULL, cartaId INT NOT NULL, CantidadDisponible INT NOT NULL, PRIMARY KEY (usuarioId, cartaId), ...)` | Asociación M:N $\rightarrow$ Relación auxiliar con PK compuesta por ambas FK. |
+| **estaBaneada** *(Formato \* - \* Carta)* | `CartasBaneadasFormato(formatoId, cartaId)`<br>**PK:** `(formatoId, cartaId)` | `CREATE TABLE CartasBaneadasFormato (formatoId INT NOT NULL, cartaId INT NOT NULL, PRIMARY KEY (formatoId, cartaId), ...)` | Asociación M:N $\rightarrow$ Relación auxiliar con PK compuesta por ambas FK. |
+| **TipoColor** *(Enum en Mazo y Carta)* | `MazoColores(mazoId, tipoColor)`<br>`CartaColores(cartaId, tipoColor)`<br>**PKs:** `(mazoId, tipoColor)` y `(cartaId, tipoColor)` | `tipoColor ENUM('ROJO', 'VERDE', 'BLANCO', 'AZUL', 'NEGRO') NOT NULL, PRIMARY KEY (cartaId, tipoColor)` | Atributo multivalor $\rightarrow$ Relación auxiliar con PK compuesta para cumplir 1FN. |
+| **Reglas de Negocio** *(RN-01 a RN-05)* | Restricciones de integridad sobre el MR | `CREATE OR REPLACE TRIGGER` (`tamaño_minimo_mazo`, `trg_rn02_limite_copias_bi/bu`, `trg_cantidadcarta_insert/update`, `trigger_rn04_limite_colores_carta`, `color_tierras_basicas`) | Implementación de disparadores (`BEFORE INSERT` / `BEFORE UPDATE`) en el SGBD. |
