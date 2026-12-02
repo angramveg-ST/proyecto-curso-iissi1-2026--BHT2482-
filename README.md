@@ -1,7 +1,7 @@
 # DECKSMITHS
 
     
-![Nuevo Logo](logoActualizado.png)
+![Nuevo Logo](images/logoActualizado.png)
 
 ## MIEMBROS DEL GRUPO:
 
@@ -49,7 +49,7 @@ A partir de este inventario, el sistema evalúa las cartas utilizables, calcula 
         
 Carta: Unidad básica del juego. Posee atributos como coste de maná, color, tipo (criatura, instantáneo, conjuro, tierra) y opcionalmente un efecto y una descripción.
     
-![Carta](fotoCarta.png)
+![Carta](images/fotoCarta.png)
 
 
 Colección: Es el conjunto de cartas de Magic que posee un usuario registrado en el sistema.
@@ -70,7 +70,7 @@ Mazo (Deck):Es el conjunto de cartas seleccionado por un jugador para disputar u
 
 
 
-![Mazo](fotoMazo.png)
+![Mazo](images/fotoMazo.png)
 
 
 
@@ -274,7 +274,7 @@ c1:Carta(identificador='bklot',nombre='Black Lotus' ,costemana=1999,tipo='artefa
 m1:Mazo(id=223323,nombre='Mimazo1' ,fechacreacion=15/06/2026)
 f1:Formato(id=221,nombre=' Commander',tamañoMazo=60,legalidad='esIlegal')
 
-![Diagrama ep1](diagramaep1.png)
+![Diagrama ep1](images/diagramaep1.png)
 
 **EP-02:**
 
@@ -287,7 +287,7 @@ u1:Usuario(id=2,nombre='Pablo',correoelectronico='pablo@gmail.com',contraseñaci
 m1:Mazo(id=553323,nombre='MimazoStandard',fechacreacion=15/07/2026)
 f1:Formato(id=101,nombre='Standard',tamañoMazo=55,legalidad='esIlegal')
 
-![Diagrama ep2](diagramaep2.png)
+![Diagrama ep2](images/diagramaep2.png)
 
 **EP-03:**
 
@@ -301,9 +301,12 @@ c1:Carta(identificador='trm01',nombre='Tarmogoyf',costemana=2,tipo='criatura',te
 col1:Coleccion(cantidadDisponible=0)
 m1:Mazo(id=223325,nombre='MazoVerde',fechacreacion=15/06/2026)
 
+#Modelo antes de la transformación a 3FN
+
+![Modelo uml](images/Modelo.png)
 
 
-![Diagra ep3](diagraep3.png)
+#Modelo después de la transformación a 3FN
 
 ![Modelo UML 3FN](images/modelouml3fn.png)
 ### **Matriz de Trazabilidad del Proyecto**
