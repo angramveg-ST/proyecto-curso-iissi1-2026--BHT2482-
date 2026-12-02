@@ -1,7 +1,7 @@
 # DECKSMITHS
 
     
-![logo](image.png)
+![Nuevo Logo](logoActualizado.png)
 
 ## MIEMBROS DEL GRUPO:
 
