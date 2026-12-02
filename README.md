@@ -17,10 +17,10 @@
 ## Referencias y Bibliografía Consultada
 
 * **Apuntes y material docente de la asignatura:**
-  * Departamento de Lenguajes y Sistemas Informáticos, Universidad de Sevilla. *Apuntes y material docente de la asignatura Introducción a la Ingeniería del Software y los Sistemas de Información I (IISSI-1)*, Grado en Ingeniería Informática – Ingeniería del Software[cite: 1, 38].
+  * Departamento de Lenguajes y Sistemas Informáticos, Universidad de Sevilla. *Apuntes y material docente de la asignatura Introducción a la Ingeniería del Software y los Sistemas de Información I (IISSI-1)*, Grado en Ingeniería Informática – Ingeniería del Software
 
 * **Documentación técnica de sistemas gestores de bases de datos:**
-  * MariaDB Foundation. *MariaDB Knowledge Base: Basic SQL Statements, Data Types, Foreign Keys, Triggers, Stored Procedures and Functions*. Disponible en: https://mariadb.com/kb/en/library/[cite: 5, 10, 13]
+  * MariaDB Foundation. *MariaDB Knowledge Base: Basic SQL Statements, Data Types, Foreign Keys, Triggers, Stored Procedures and Functions*. Disponible en: https://mariadb.com/kb/en/library/
 
 * **Fuentes de dominio de *Magic: The Gathering*:**
   * Wizards of the Coast. *Magic: The Gathering Comprehensive Rules* (reglas de construcción de mazos, formatos *Standard* y *Commander*, límite de copias, tierras básicas e identidad de color). Disponible en: https://magic.wizards.com/en/rules
