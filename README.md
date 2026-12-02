@@ -13,6 +13,22 @@
 
     4.ROBERTO FRITSCHI LUACES
 
+
+## Referencias y Bibliografía Consultada
+
+* **Apuntes y material docente de la asignatura:**
+  * Departamento de Lenguajes y Sistemas Informáticos, Universidad de Sevilla. *Apuntes y material docente de la asignatura Introducción a la Ingeniería del Software y los Sistemas de Información I (IISSI-1)*, Grado en Ingeniería Informática – Ingeniería del Software[cite: 1, 38].
+
+* **Documentación técnica de sistemas gestores de bases de datos:**
+  * MariaDB Foundation. *MariaDB Knowledge Base: Basic SQL Statements, Data Types, Foreign Keys, Triggers, Stored Procedures and Functions*. Disponible en: https://mariadb.com/kb/en/library/[cite: 5, 10, 13]
+
+* **Fuentes de dominio de *Magic: The Gathering*:**
+  * Wizards of the Coast. *Magic: The Gathering Comprehensive Rules* (reglas de construcción de mazos, formatos *Standard* y *Commander*, límite de copias, tierras básicas e identidad de color). Disponible en: https://magic.wizards.com/en/rules
+  * Scryfall LLC. *Scryfall API & Card Database* (consulta de atributos oficiales de cartas, textos de reglas, costes de maná, expansiones e ilustraciones). Disponible en: https://scryfall.com/docs/api
+
+
+
+
 ## 1.Introducción al problema:
    
 Magic: The Gathering es uno de los juegos de cartas coleccionables más complejos del mundo, con una trayectoria de décadas y decenas de miles de cartas editadas. Para la comunidad de jugadores, el deckbuilding (o construcción de mazos) representa el núcleo estratégico del juego: una tarea exigente que requiere comprender a fondo las dinámicas, sinergias y complementos entre cartas.
