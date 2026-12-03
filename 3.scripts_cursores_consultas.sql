@@ -38,7 +38,7 @@ WHERE m.usuarioId = 1
 ORDER BY m.fechaCreacion DESC;
 
 
---RF-04: Consultar composición detallada de un mazo
+-- RF-04: Consultar composición detallada de un mazo
 SELECT c.nombre, c.costeMana, m.fuerza, m.resistencia, ccm.cantidad
 FROM CantidadCartasEnMazos ccm
 JOIN Cartas c ON ccm.cartaId = c.id
