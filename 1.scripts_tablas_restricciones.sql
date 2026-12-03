@@ -2,6 +2,8 @@
 
 CREATE DATABASE IF NOT EXISTS decksmithDB;
 
+USE decksmithDB;
+
 DROP TABLE IF EXISTS CartasBaneadasFormato;
 DROP TABLE IF EXISTS CartaColores;
 DROP TABLE IF EXISTS MazoColores;
@@ -26,14 +28,14 @@ CREATE TABLE Usuarios(
 
 CREATE TABLE Formatos(
 	id INT PRIMARY KEY AUTO_INCREMENT,
-	nombre VARCHAR(255) NOT NULL,
-	tamanoMazo INT NOT NULL,
+	nombre VARCHAR(255) NOT NULL UNIQUE,
+	tamanoMazo INT NOT NULL CHECK (tamanoMazo > 0),
 	legalidad BOOLEAN NOT NULL
 );
 
 CREATE TABLE Expansiones(
 	id INT PRIMARY KEY AUTO_INCREMENT,
-	nombre VARCHAR(255) NOT NULL,
+	nombre VARCHAR(255) NOT NULL UNIQUE,
 	fechaLanzamiento DATE NOT NULL
 );
 
@@ -44,18 +46,21 @@ CREATE TABLE Cartas(
 	tipo VARCHAR(255) NOT NULL,
 	textoReglas TEXT NOT NULL,
 	imagen VARCHAR(500),
-	precio DECIMAL(10,2) NOT NULL,
+	precio DECIMAL(10,2) NOT NULL CHECK (precio >= 0),
 	expansionId INT NOT NULL,
+   UNIQUE (nombre, expansionId),
 	FOREIGN KEY (expansionId) REFERENCES Expansiones(id)
 		ON DELETE RESTRICT
 		ON UPDATE CASCADE 
+	
+	
 );
 
 -- Requiere que existan antes las tablas: Cartas, Usuarios y Formatos
 
 CREATE TABLE Tierras (
     cartaId INT PRIMARY KEY,
-    esBasica BOOLEAN DEFAULT FALSE,
+    esBasica BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (cartaId) REFERENCES Cartas(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
@@ -77,6 +82,7 @@ CREATE TABLE Mazos (
     usuarioId INT NOT NULL,
     formatoId INT NOT NULL,
     estado ENUM('INCOMPLETO', 'COMPLETO') DEFAULT 'INCOMPLETO' NOT NULL,
+	UNIQUE (usuarioId, nombre),
     FOREIGN KEY (usuarioId) REFERENCES Usuarios(id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
@@ -89,12 +95,13 @@ CREATE TABLE CantidadCartasEnMazos (
     id INT PRIMARY KEY AUTO_INCREMENT,
     mazoId INT NOT NULL,
     cartaId INT NOT NULL,
-    cantidad INT NOT NULL,
+    cantidad INT NOT NULL CHECK (cantidad > 0),
+	UNIQUE (mazoId, cartaId),
     FOREIGN KEY (mazoId) REFERENCES Mazos(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
     FOREIGN KEY (cartaId) REFERENCES Cartas(id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
         ON UPDATE CASCADE
 );
 
