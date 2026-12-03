@@ -1,8 +1,10 @@
 
---Los triggers son las restricciones mencionadas en las reglas de negocio(RN) :
+-- Los triggers son las restricciones mencionadas en las reglas de negocio(RN) :
 
 
 -- RN-01: Tamaño mínimo de mazo
+
+DELIMITER //
 
 CREATE OR REPLACE TRIGGER tamaño_minimo_mazo
 BEFORE UPDATE ON Mazos
