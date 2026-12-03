@@ -144,9 +144,7 @@ SELECT id, 'VERDE' FROM Cartas WHERE nombre IN (
 
 -- Colecciones antes de asignar Mazo 2
 INSERT INTO Colecciones (usuarioId, cartaId, CantidadDisponible)
-SELECT @usuario_standard_id, id, 4 FROM Cartas WHERE nombre IN ('Ba Sing Se', 'Bristly Bill, Spine Sower', 'Bushwhack', 'Icetill Explorer', 'Llanowar Elves', 'Mossborn Hydra', 'Sapling Nursery', 'Sazh''s Chocobo', 'Surrak, Elusive Hunter', 'Terramorphic Expanse')
-UNION ALL
-SELECT @usuario_standard_id, id, 1 FROM Cartas WHERE nombre = 'Earthbender Ascension'
+SELECT @usuario_standard_id, id, 4 FROM Cartas WHERE nombre IN ('Ba Sing Se', 'Bristly Bill, Spine Sower', 'Bushwhack', 'Icetill Explorer', 'Llanowar Elves', 'Mossborn Hydra', 'Sapling Nursery', 'Sazh''s Chocobo', 'Surrak, Elusive Hunter', 'Terramorphic Expanse', 'Earthbender Ascension')
 UNION ALL
 SELECT @usuario_standard_id, id, 16 FROM Cartas WHERE nombre = 'Forest'
 ON DUPLICATE KEY UPDATE CantidadDisponible = CantidadDisponible + VALUES(CantidadDisponible);
@@ -159,10 +157,8 @@ INSERT INTO CantidadCartasEnMazos (mazoId, cartaId, cantidad)
 SELECT @mazo2_id, id, 4 FROM Cartas WHERE nombre IN (
     'Ba Sing Se', 'Bristly Bill, Spine Sower', 'Bushwhack', 'Icetill Explorer',
     'Llanowar Elves', 'Mossborn Hydra', 'Sapling Nursery', 'Sazh''s Chocobo',
-    'Surrak, Elusive Hunter', 'Terramorphic Expanse'
+    'Surrak, Elusive Hunter', 'Terramorphic Expanse', 'Earthbender Ascension'
 )
-UNION ALL
-SELECT @mazo2_id, id, 1 FROM Cartas WHERE nombre = 'Earthbender Ascension'
 UNION ALL
 SELECT @mazo2_id, id, 16 FROM Cartas WHERE nombre = 'Forest';
 
