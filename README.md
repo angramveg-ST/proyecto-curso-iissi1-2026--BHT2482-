@@ -308,7 +308,7 @@ m1:Mazo(id=223325,nombre='MazoVerde',fechacreacion=15/06/2026)
 
 #Modelo después de la transformación a 3FN
 
-![Modelo UML 3FN](images/modelouml3fn.png)
+![Modelo UML 3FN](images/modelouml3FN.png)
 ### **Matriz de Trazabilidad del Proyecto**
 
 | Requisito / Regla | Usuario | Carta | CartaMonstruo | CartaTierra | Coleccion | Mazo | Formato | SetExpansion | poseeColeccion | perteneceASet | creaMazo | seRigePorFormato | incluyeCartaMazo | esUn (Herencia) | RestriccionTierraBasica | RestriccionFormato | RestriccionPrivacidad |
