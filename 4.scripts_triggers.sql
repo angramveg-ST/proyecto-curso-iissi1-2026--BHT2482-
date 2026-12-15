@@ -149,31 +149,3 @@ DELIMITER ;
 
 
 
--- RN-06: Impedir añadir cartas baneadas o en formatos no legales
-CREATE OR REPLACE TRIGGER trg_rn06_carta_legal_formato_bi
-BEFORE INSERT ON CantidadCartasEnMazos
-FOR EACH ROW
-BEGIN
-    DECLARE v_formatoId INT;
-
-    SET v_formatoId = (SELECT formatoId FROM Mazos WHERE id = NEW.mazoId);
-
-    IF (fEsCartaLegalEnFormato(NEW.cartaId, v_formatoId) = FALSE) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Error RN-06: La carta está baneada o el formato no es legal.';
-    END IF;
-END //
-
-CREATE OR REPLACE TRIGGER trg_rn06_carta_legal_formato_bu
-BEFORE UPDATE ON CantidadCartasEnMazos
-FOR EACH ROW
-BEGIN
-    DECLARE v_formatoId INT;
-
-    SET v_formatoId = (SELECT formatoId FROM Mazos WHERE id = NEW.mazoId);
-
-    IF (fEsCartaLegalEnFormato(NEW.cartaId, v_formatoId) = FALSE) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Error RN-06: La carta está baneada o el formato no es legal.';
-    END IF;
-END //
